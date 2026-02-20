@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}My Saved Videos - Study Reels{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="bi bi-bookmark-fill"></i> Saved Videos</h2>
+    
+    {% if videos %}
+    <div class="row g-3">
+        {% for item in videos %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <a href="{{ url_for('video_view', video_id=item.video.id) }}" class="video-card">
+                <div class="video-thumbnail">
+                    <video src="{{ url_for('uploaded_file', filename=item.video.video_file) }}"></video>
+                    <div class="video-overlay">
+                        <span><i class="bi bi-heart-fill"></i> {{ item.likes }}</span>
+                        <span><i class="bi bi-bookmark-fill"></i> {{ item.saves }}</span>
+                    </div>
+                </div>
+                <div class="video-info">
+                    <h6>{{ item.video.title }}</h6>
+                    <small class="text-muted">by @{{ item.user.username }}</small>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-bookmark" style="font-size: 3rem; color: #666;"></i>
+        <p class="text-muted mt-3">No saved videos yet</p>
+        <a href="{{ url_for('feed') }}" class="btn btn-primary">Explore Videos</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .video-card {
+        display: block;
+        text-decoration: none;
+        color: white;
+    }
+    
+    .video-thumbnail {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        aspect-ratio: 9/16;
+        background: #1a1a1a;
+    }
+    
+    .video-thumbnail video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .video-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 10px;
+        background: linear-gradient(transparent, rgba(0,0,0,0.8));
+        display: flex;
+        gap: 15px;
+    }
+    
+    .video-overlay span {
+        font-size: 0.8rem;
+    }
+    
+    .video-info {
+        padding: 10px 0;
+    }
+    
+    .video-info h6 {
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+{% endblock %}

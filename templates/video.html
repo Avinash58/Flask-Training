@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}{{ video_data.video.title }} - Study Reels{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="video-card-view">
+                <video controls autoplay loop style="width: 100%; border-radius: 15px;">
+                    <source src="{{ url_for('uploaded_file', filename=video_data.video.video_file) }}" type="video/mp4">
+                </video>
+                
+                <div class="video-details mt-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h3>{{ video_data.video.title }}</h3>
+                            <p class="text-muted">{{ video_data.video.description }}</p>
+                            <small class="text-muted">
+                                <i class="bi bi-eye"></i> {{ video_data.video.views }} views | 
+                                Posted by <a href="{{ url_for('profile', username=video_data.user.username) }}" class="text-decoration-none">@{{ video_data.user.username }}</a>
+                            </small>
+                        </div>
+                        
+                        <div class="video-actions">
+                            <button class="action-btn like-btn {% if video_data.is_liked %}liked{% endif %}" data-video-id="{{ video_data.video.id }}">
+                                <i class="bi bi-heart-fill {% if not video_data.is_liked %}d-none{% endif %}"></i>
+                                <i class="bi bi-heart {% if video_data.is_liked %}d-none{% endif %}"></i>
+                                <span id="likes-count-{{ video_data.video.id }}">{{ video_data.likes }}</span>
+                            </button>
+                            
+                            <button class="action-btn save-btn {% if video_data.is_saved %}saved{% endif %}" data-video-id="{{ video_data.video.id }}">
+                                <i class="bi bi-bookmark-fill {% if not video_data.is_saved %}d-none{% endif %}"></i>
+                                <i class="bi bi-bookmark {% if video_data.is_saved %}d-none{% endif %}"></i>
+                                <span id="saves-count-{{ video_data.video.id }}">{{ video_data.saves }}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <a href="{{ url_for('feed') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Feed
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .video-card-view {
+        background: #1a1a1a;
+        border-radius: 15px;
+        padding: 20px;
+        border: 1px solid #2a2a2a;
+    }
+    
+    .video-details h3 {
+        margin-bottom: 10px;
+    }
+    
+    .video-actions {
+        display: flex;
+        gap: 15px;
+    }
+    
+    .action-btn {
+        background: #2a2a2a;
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+    
+    .action-btn:hover {
+        background: #3a3a3a;
+    }
+    
+    .action-btn.liked .bi-heart-fill {
+        color: #ff4757;
+    }
+    
+    .action-btn.saved .bi-bookmark-fill {
+        color: #ffa502;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.like-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var videoId = this.getAttribute('data-video-id');
+            fetch('/like/' + videoId, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                var btn = document.querySelector('.like-btn[data-video-id="' + videoId + '"]');
+                var filled = btn.querySelector('.bi-heart-fill');
+                var empty = btn.querySelector('.bi-heart');
+                var count = document.getElementById('likes-count-' + videoId);
+                
+                if (data.liked) {
+                    filled.classList.remove('d-none');
+                    empty.classList.add('d-none');
+                    btn.classList.add('liked');
+                } else {
+                    filled.classList.add('d-none');
+                    empty.classList.remove('d-none');
+                    btn.classList.remove('liked');
+                }
+                count.textContent = data.likes;
+            });
+        });
+    });
+    
+    document.querySelectorAll('.save-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var videoId = this.getAttribute('data-video-id');
+            fetch('/save/' + videoId, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                var btn = document.querySelector('.save-btn[data-video-id="' + videoId + '"]');
+                var filled = btn.querySelector('.bi-bookmark-fill');
+                var empty = btn.querySelector('.bi-bookmark');
+                var count = document.getElementById('saves-count-' + videoId);
+                
+                if (data.saved) {
+                    filled.classList.remove('d-none');
+                    empty.classList.add('d-none');
+                    btn.classList.add('saved');
+                } else {
+                    filled.classList.add('d-none');
+                    empty.classList.remove('d-none');
+                    btn.classList.remove('saved');
+                }
+                count.textContent = data.saves;
+            });
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

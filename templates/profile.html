@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile_user.username }} - Study Reels{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="profile-header">
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center">
+                <div class="profile-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="profile-info">
+                    <h2 class="username">@{{ profile_user.username }}</h2>
+                    <p class="text-muted">Member since {{ profile_user.created_at.strftime('%B %Y') }}</p>
+                    
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <span class="stat-count">{{ videos|length }}</span>
+                            <span class="stat-label">Videos</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-count">{{ total_likes }}</span>
+                            <span class="stat-label">Likes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="videos-section mt-4">
+        <h4 class="mb-3"><i class="bi bi-collection-play"></i> My Videos</h4>
+        
+        {% if videos %}
+        <div class="row g-3">
+            {% for item in videos %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ url_for('video_view', video_id=item.video.id) }}" class="video-card">
+                    <div class="video-thumbnail">
+                        <video src="{{ url_for('uploaded_file', filename=item.video.video_file) }}"></video>
+                        <div class="video-overlay">
+                            <span><i class="bi bi-heart-fill"></i> {{ item.likes }}</span>
+                            <span><i class="bi bi-bookmark-fill"></i> {{ item.saves }}</span>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h6>{{ item.video.title }}</h6>
+                        <small class="text-muted">{{ item.video.views }} views</small>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-camera-video-off" style="font-size: 3rem; color: #666;"></i>
+            <p class="text-muted mt-3">No videos uploaded yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .profile-header {
+        background: #1a1a1a;
+        border-radius: 15px;
+        padding: 30px;
+        border: 1px solid #2a2a2a;
+    }
+    
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #6366f1, #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    
+    .profile-avatar i {
+        font-size: 3rem;
+        color: white;
+    }
+    
+    .profile-info .username {
+        font-size: 1.8rem;
+        margin-bottom: 5px;
+    }
+    
+    .profile-stats {
+        display: flex;
+        gap: 30px;
+        margin-top: 20px;
+    }
+    
+    .stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .stat-count {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #6366f1;
+    }
+    
+    .stat-label {
+        font-size: 0.8rem;
+        color: #888;
+    }
+    
+    .video-card {
+        display: block;
+        text-decoration: none;
+        color: white;
+    }
+    
+    .video-thumbnail {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        aspect-ratio: 9/16;
+        background: #1a1a1a;
+    }
+    
+    .video-thumbnail video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .video-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 10px;
+        background: linear-gradient(transparent, rgba(0,0,0,0.8));
+        display: flex;
+        gap: 15px;
+    }
+    
+    .video-overlay span {
+        font-size: 0.8rem;
+    }
+    
+    .video-info {
+        padding: 10px 0;
+    }
+    
+    .video-info h6 {
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+{% endblock %}
